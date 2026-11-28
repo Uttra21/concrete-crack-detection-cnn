@@ -61,6 +61,12 @@ Mean ± standard deviation over 3 seeds (0, 1, 2). Percentages except the last t
 | `balanced` | 99.67 ± 0.00 | 99.83 ± 0.00 | 99.50 ± 0.00 | 99.67 ± 0.00 | 99.83 ± 0.00 | 99.90 ± 0.03 | 3.0 ± 0.0 | 1.0 ± 0.0 |
 | `imbalanced` | 98.11 ± 0.46 | 99.83 ± 0.00 | 96.39 ± 0.92 | 98.08 ± 0.48 | 99.83 ± 0.00 | 99.90 ± 0.03 | 21.7 ± 5.5 | 1.0 ± 0.0 |
 | `imbalanced_weighted` | 99.25 ± 0.00 | 99.66 ± 0.17 | 98.83 ± 0.17 | 99.25 ± 0.00 | 99.67 ± 0.17 | 99.79 ± 0.10 | 7.0 ± 1.0 | 2.0 ± 1.0 |
+
+### Key findings
+
+- Cutting crack images to 20% of the training set (560 vs 2,800) dropped crack recall from 99.5% to 96.4%, with about 22 of 600 test cracks missed, and made results less stable across seeds.
+- Class-weighted loss on the same imbalanced data recovered recall to 98.8%, cutting missed cracks by about two thirds (≈22 → 7) at the cost of roughly one extra false alarm.
+- Precision stayed above 99.6% in every setup, so imbalance mainly hurt recall, which matters most for inspection, where a missed crack costs more than a false alarm.
 <!-- RESULTS:END -->
 
 ![Confusion matrices](results/confusion_matrices.png)
