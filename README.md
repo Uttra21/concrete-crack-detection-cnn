@@ -1,9 +1,9 @@
 # Concrete Crack Detection Using a Custom CNN
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Uttra21/concrete-crack-detection-cnn/blob/main/Concrete_Crack_Detection.ipynb)
-[![Hugging Face Space](https://img.shields.io/badge/🤗-Live%20demo-yellow)](https://huggingface.co/spaces/05Alice/concrete-crack-detection)
+[![Live demo](https://img.shields.io/badge/Live%20demo-runs%20in%20your%20browser-c8321e)](https://uttra21.github.io/concrete-crack-detection-cnn/)
 
-A PyTorch CNN that classifies concrete surface images as **cracked** or **crack-free**. The project includes a controlled study of how class imbalance and class-weighted loss affect crack recall, a command-line predictor, and a Gradio web app that localises cracks in full-size photos by scoring them tile by tile.
+A PyTorch CNN that classifies concrete surface images as **cracked** or **crack-free**. The project includes a controlled study of how class imbalance and class-weighted loss affect crack recall, a command-line predictor, and a [live web demo](https://uttra21.github.io/concrete-crack-detection-cnn/) that runs the model in the browser and localises cracks in full-size photos by scoring them tile by tile.
 
 ## Contents
 
@@ -11,8 +11,10 @@ A PyTorch CNN that classifies concrete surface images as **cracked** or **crack-
 Concrete_Crack_Detection.ipynb   training + experiment notebook (Colab-ready)
 src/model.py                     model definition and inference helpers
 predict.py                       command-line inference
-app.py                           Gradio web app
-deploy/push_to_space.py          one-command deploy to Hugging Face Spaces
+app.py                           Gradio web app (run locally)
+docs/                            browser demo (ONNX Runtime Web), served by GitHub Pages
+deploy/export_onnx.py            converts the checkpoint for the browser demo
+deploy/update_readme_results.py  fills the results table below from results/
 models/                          trained checkpoint (crack_cnn.pth)
 results/                         figures and metric tables produced by the notebook
 ```
@@ -51,13 +53,15 @@ Cracks are rare in real inspection data, so the notebook tests what happens when
 
 ## Results
 
-<!-- Replace this table with the markdown table printed in section 10 of the notebook. -->
+<!-- RESULTS:START -->
+Mean ± standard deviation over 3 seeds (0, 1, 2). Percentages except the last two columns, which count test images.
 
-| Setup | Accuracy | Crack precision | Crack recall | F1 | Specificity | Avg. precision |
-|---|---:|---:|---:|---:|---:|---:|
-| `balanced` | _run notebook_ | | | | | |
-| `imbalanced` | | | | | | |
-| `imbalanced_weighted` | | | | | | |
+| Setup | Accuracy | Crack precision | Crack recall | F1 | Specificity | Avg. precision | Missed cracks | False alarms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `balanced` | 99.67 ± 0.00 | 99.83 ± 0.00 | 99.50 ± 0.00 | 99.67 ± 0.00 | 99.83 ± 0.00 | 99.90 ± 0.03 | 3.0 ± 0.0 | 1.0 ± 0.0 |
+| `imbalanced` | 98.11 ± 0.46 | 99.83 ± 0.00 | 96.39 ± 0.92 | 98.08 ± 0.48 | 99.83 ± 0.00 | 99.90 ± 0.03 | 21.7 ± 5.5 | 1.0 ± 0.0 |
+| `imbalanced_weighted` | 99.25 ± 0.00 | 99.66 ± 0.17 | 98.83 ± 0.17 | 99.25 ± 0.00 | 99.67 ± 0.17 | 99.79 ± 0.10 | 7.0 ± 1.0 | 2.0 ± 1.0 |
+<!-- RESULTS:END -->
 
 ![Confusion matrices](results/confusion_matrices.png)
 
@@ -98,25 +102,24 @@ Images up to about 340 px are classified as a single patch. Larger photos are sp
 ### Run the web app
 
 ```bash
-python app.py        # opens http://127.0.0.1:7860
+python app.py        # Gradio version, opens http://127.0.0.1:7860
 ```
-<img width="631" height="206" alt="image" src="https://github.com/user-attachments/assets/ed7bc228-1024-4be7-b8cb-4aebee65a738" />
 
-Cracked tiles are shaded red, and the threshold and tile size can be adjusted with sliders. 
+Upload a photo. Cracked tiles are shaded red, and the threshold and tile size can be adjusted with sliders. Put a few `.jpg` files in `examples/` to show clickable examples.
 
-## Deployment (Hugging Face Spaces, free)
+## Deployment (GitHub Pages, free)
 
-1. Create a free account at [huggingface.co](https://huggingface.co) and a token with **write** access (Settings → Access Tokens).
-2. Make sure `models/crack_cnn.pth` exists (from the notebook).
-3. Run:
+The live demo is a static page in `docs/`. The model is exported to ONNX and runs in the visitor's browser with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/), so there is no server to pay for or keep awake, and uploaded photos never leave the visitor's device.
+
+After retraining:
 
 ```bash
-pip install huggingface_hub
-huggingface-cli login
-python deploy/push_to_space.py YOUR_HF_USERNAME/concrete-crack-detection
+pip install onnx onnxscript onnxruntime
+python deploy/export_onnx.py      # writes docs/model.onnx and docs/model.json, checks them against PyTorch
+git add docs && git commit -m "Update demo model" && git push
 ```
 
-The script creates the Space, uploads only the files the app needs and prints the public URL. The Space runs on the free CPU tier; the model is 1.6 MB and answers in well under a second per photo.
+GitHub Pages is enabled under **Settings → Pages → Deploy from a branch → `main` / `docs`**.
 
 ## Limitations
 
