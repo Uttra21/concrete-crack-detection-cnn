@@ -1,7 +1,7 @@
 # Concrete Crack Detection Using a Custom CNN
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Uttra21/concrete-crack-detection-cnn/blob/main/Concrete_Crack_Detection.ipynb)
- After deploying, add: [![Hugging Face Space](https://img.shields.io/badge/🤗-Live%20demo-yellow)](https://huggingface.co/spaces/05Alice/concrete-crack-detection) -->
+[![Hugging Face Space](https://img.shields.io/badge/🤗-Live%20demo-yellow)](https://huggingface.co/spaces/05Alice/concrete-crack-detection)
 
 A PyTorch CNN that classifies concrete surface images as **cracked** or **crack-free**. The project includes a controlled study of how class imbalance and class-weighted loss affect crack recall, a command-line predictor, and a Gradio web app that localises cracks in full-size photos by scoring them tile by tile.
 
